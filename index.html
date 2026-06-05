@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Encryption Tool</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#0f172a;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+input, button{
+    padding:10px;
+    margin:10px;
+    border:none;
+    border-radius:8px;
+}
+
+button{
+    cursor:pointer;
+    background:#2563eb;
+    color:white;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+canvas{
+    margin-top:20px;
+    border:2px solid white;
+    max-width:100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔐 Image Encryption Tool</h1>
+
+<input type="file" id="imageInput" accept="image/*">
+
+<br>
+
+<button onclick="encryptImage()">Encrypt Image</button>
+<button onclick="decryptImage()">Decrypt Image</button>
+
+<br>
+
+<canvas id="canvas"></canvas>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const imageInput = document.getElementById("imageInput");
+
+imageInput.addEventListener("change", function(e){
+
+    const file = e.target.files[0];
+
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+
+        const img = new Image();
+
+        img.onload = function(){
+
+            canvas.width = img.width;
+            canvas.height = img.height;
+
+            ctx.drawImage(img,0,0);
+
+        }
+
+        img.src = event.target.result;
+    }
+
+    reader.readAsDataURL(file);
+
+});
+
+function encryptImage(){
+
+    let imageData = ctx.getImageData(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    let data = imageData.data;
+
+    for(let i=0;i<data.length;i+=4){
+
+        data[i] = (data[i] + 50) % 256;
+        data[i+1] = (data[i+1] + 50) % 256;
+        data[i+2] = (data[i+2] + 50) % 256;
+
+    }
+
+    ctx.putImageData(imageData,0,0);
+}
+
+function decryptImage(){
+
+    let imageData = ctx.getImageData(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    let data = imageData.data;
+
+    for(let i=0;i<data.length;i+=4){
+
+        data[i] = (data[i] - 50 + 256) % 256;
+        data[i+1] = (data[i+1] - 50 + 256) % 256;
+        data[i+2] = (data[i+2] - 50 + 256) % 256;
+
+    }
+
+    ctx.putImageData(imageData,0,0);
+}
+
+</script>
+
+</body>
+</html>
